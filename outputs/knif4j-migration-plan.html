@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RuoYi-Vue API 文档分析 & Knife4j 迁移计划</title>
+<style>
+  :root{
+    --bg:#f7f8fa; --card:#ffffff; --ink:#1f2329; --sub:#5a6573;
+    --brand:#2b6cff; --brand-soft:#eaf1ff; --line:#e6e9ef;
+    --ok:#1f9d55; --warn:#d98a00; --bad:#d94c4c; --code:#f4f6fa;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"PingFang SC","Microsoft YaHei",-apple-system,Segoe UI,Roboto,sans-serif;
+    line-height:1.7;font-size:14.5px}
+  .wrap{max-width:1040px;margin:0 auto;padding:32px 22px 64px}
+  header{background:linear-gradient(135deg,#2b6cff,#5a8bff);color:#fff;
+    border-radius:16px;padding:30px 32px;box-shadow:0 8px 24px rgba(43,108,255,.18)}
+  header h1{margin:0 0 6px;font-size:23px;letter-spacing:.5px}
+  header p{margin:0;opacity:.92;font-size:13.5px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:22px 0}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  .kpi .t{font-size:12px;color:var(--sub);margin-bottom:6px}
+  .kpi .v{font-size:18px;font-weight:700;color:var(--ink)}
+  .kpi .v small{font-size:12px;color:var(--sub);font-weight:500}
+  section{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:22px 26px;margin:18px 0;box-shadow:0 2px 8px rgba(20,30,50,.04)}
+  h2{font-size:18px;margin:0 0 14px;padding-left:11px;border-left:4px solid var(--brand)}
+  h3{font-size:15px;margin:20px 0 8px;color:#26323f}
+  code{background:var(--code);border:1px solid var(--line);border-radius:5px;
+    padding:1px 6px;font-family:"SFMono-Regular",Consolas,Menlo,monospace;font-size:12.8px}
+  pre{background:var(--code);border:1px solid var(--line);border-radius:10px;
+    padding:14px 16px;overflow:auto;font-size:12.6px;line-height:1.6}
+  pre code{background:none;border:none;padding:0}
+  table{width:100%;border-collapse:collapse;margin:10px 0;font-size:13px}
+  th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+  th{background:var(--brand-soft);color:#1d3a8a;font-weight:600}
+  .tag{display:inline-block;font-size:11.5px;padding:1px 8px;border-radius:20px;margin-right:5px}
+  .t-ok{background:#e7f7ee;color:var(--ok)}
+  .t-warn{background:#fdf3e0;color:var(--warn)}
+  .t-bad{background:#fdeaea;color:var(--bad)}
+  .t-info{background:var(--brand-soft);color:#1d3a8a}
+  ul,ol{margin:8px 0 8px 0;padding-left:22px}
+  li{margin:5px 0}
+  .note{border-left:4px solid var(--warn);background:#fff8ec;padding:11px 14px;
+    border-radius:8px;margin:12px 0;font-size:13px;color:#7a5a10}
+  .ok{border-left-color:var(--ok);background:#f1faf4;color:#1d6b3c}
+  .step{display:flex;gap:14px;margin:14px 0;align-items:flex-start}
+  .step .n{flex:0 0 30px;height:30px;border-radius:50%;background:var(--brand);
+    color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:13px}
+  .step .b{flex:1}
+  .step .b b{display:block;margin-bottom:3px}
+  .file{font-family:Consolas,monospace;font-size:12.4px;color:#b3460b}
+  footer{color:var(--sub);font-size:12px;text-align:center;margin-top:26px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>RuoYi-Vue · API 文档现状分析 & Knife4j 迁移计划</h1>
+  <p>项目：com.ruoyi:ruoyi · 版本 3.9.2 · 生成于 2026-08-24</p>
+</header>
+
+<div class="grid">
+  <div class="kpi"><div class="t">文档框架</div><div class="v">springdoc-openapi <small>OpenAPI 3</small></div></div>
+  <div class="kpi"><div class="t">当前版本</div><div class="v">3.1.0</div></div>
+  <div class="kpi"><div class="t">Spring Boot</div><div class="v">4.1.0</div></div>
+  <div class="kpi"><div class="t">Java</div><div class="v">17 <small>Jakarta</small></div></div>
+  <div class="kpi"><div class="t">访问入口</div><div class="v">/swagger-ui.html</div></div>
+  <div class="kpi"><div class="t">接口数据端</div><div class="v">/v3/api-docs</div></div>
+</div>
+
+<section>
+  <h2>一、当前 API 文档方案分析</h2>
+  <p>项目使用的是 <b>springdoc-openapi</b>（基于 OpenAPI 3 规范），<b>不是</b>传统的 Springfox Swagger 2。核心证据如下：</p>
+  <table>
+    <tr><th>维度</th><th>现状</th><th>来源文件</th></tr>
+    <tr>
+      <td>依赖声明</td>
+      <td><code>org.springdoc:springdoc-openapi-starter-webmvc-ui:3.1.0</code>（在父 pom 的 <code>dependencyManagement</code> 中统一声明）</td>
+      <td><span class="file">pom.xml</span> (L33, L89-94)</td>
+    </tr>
+    <tr>
+      <td>依赖引入</td>
+      <td>仅在 <code>ruoyi-admin</code> 模块引入（web 服务入口）</td>
+      <td><span class="file">ruoyi-admin/pom.xml</span> (L27-31)</td>
+    </tr>
+    <tr>
+      <td>OpenAPI 配置</td>
+      <td>自定义 <code>OpenAPI</code> Bean，含安全方案 <code>apikey</code>（请求头 <code>Authorization</code>，Bearer 方案）</td>
+      <td><span class="file">SwaggerConfig.java</span></td>
+    </tr>
+    <tr>
+      <td>YAML 配置</td>
+      <td><code>springdoc.api-docs.path=/v3/api-docs</code>，<code>swagger-ui.enabled=true</code> 且 <code>path=/swagger-ui.html</code>，并定义了分组 group-configs</td>
+      <td><span class="file">application.yml</span> (L119-131)</td>
+    </tr>
+    <tr>
+      <td>注解体系</td>
+      <td>使用 <code>io.swagger.v3.oas.annotations</code>（<code>@Tag</code>、<code>@Operation</code>、<code>@Schema</code>），全部为 OpenAPI 3 标准注解</td>
+      <td><span class="file">TestController.java</span></td>
+    </tr>
+    <tr>
+      <td>安全放行</td>
+      <td>SecurityConfig 已对 <code>/swagger-ui.html</code>、<code>/v3/api-docs/**</code>、<code>/swagger-ui/**</code> 放行</td>
+      <td><span class="file">SecurityConfig.java</span> (L106)</td>
+    </tr>
+  </table>
+
+  <h3>发现的问题 / 注意事项</h3>
+  <ul>
+    <li><span class="tag t-bad">需修正</span><b>ResourcesConfig 静态资源映射已失效</b>：当前把 <code>/swagger-ui/**</code> 映射到 <code>classpath:/META-INF/resources/webjars/springfox-swagger-ui/</code>（<span class="file">ResourcesConfig.java</span> L37-39）。这是 Springfox 时代的遗留路径，springdoc 实际并不使用它 —— 属于无效配置，迁移时应一并清理。</li>
+    <li><span class="tag t-warn">范围受限</span><b>分组只扫描了测试模块</b>：<code>group-configs</code> 中 <code>packages-to-scan</code> 仅设为 <code>com.ruoyi.web.controller.tool</code>，即默认分组「测试模块」只收录 TestController。其余业务 controller 未被分组收录（但 <code>/v3/api-docs</code> 全量端点仍会输出全部接口）。</li>
+    <li><span class="tag t-info">兼容良好</span>业务代码全部使用 <code>io.swagger.v3.oas.annotations</code> 标准注解，切换到 Knife4j 时<b>无需改动任何业务 Controller 注解</b>。</li>
+  </ul>
+</section>
+
+<section>
+  <h2>二、为什么要换成 Knife4j</h2>
+  <p>Knife4j 是 springdoc-openapi / Swagger 的 <b>增强 UI + 工具集</b>，底层仍基于 OpenAPI 3，可无缝替换 springdoc 自带的 swagger-ui：</p>
+  <ul>
+    <li>更友好的中文界面、接口搜索、离线 Markdown / HTML 文档导出、接口调试增强；</li>
+    <li>支持多文档分组（按业务模块聚合）、全局参数（如统一 token）、动态响应示例；</li>
+    <li>对 springdoc-openapi 3.x（Jakarta，Spring Boot 3+/4+）有官方 starter 支持。</li>
+  </ul>
+  <div class="note"><b>版本兼容要点（务必先核实）：</b>本项目为 Spring Boot <code>4.1.0</code> + springdoc <code>3.1.0</code> + Jakarta 命名空间。Knife4j 对应方案是
+  <code>com.github.xiaoymin:knife4j-openapi3-jakarta-spring-boot-starter</code>。
+  该 starter 会传递引入 springdoc，<b>其内置 springdoc 版本需与项目 3.1.0 对齐</b>。在动手前请先到 Maven Central 查询与该组合匹配的 Knife4j 版本，并通过父 pom 的 <code>dependencyManagement</code> 强制锁定 springdoc 为 <code>3.1.0</code>，避免版本漂移导致启动失败。</div>
+</section>
+
+<section>
+  <h2>三、迁移详细计划（7 阶段）</h2>
+
+  <div class="step"><div class="n">1</div><div class="b">
+    <b>评估与隔离（前置）</b>
+    <ul>
+      <li>基于当前分支新建迁移分支，例如 <code>feature/knife4j</code>，确保可一键回滚。</li>
+      <li>到 Maven Central 确认 <code>knife4j-openapi3-jakarta-spring-boot-starter</code> 的可用版本，要求其传递的 springdoc 支持 3.1.0 / Spring Boot 4.1.0。</li>
+      <li>记录当前可访问性基线：启动后确认 <code>/swagger-ui.html</code> 与 <code>/v3/api-docs</code> 正常。</li>
+    </ul>
+  </div></div>
+
+  <div class="step"><div class="n">2</div><div class="b">
+    <b>替换依赖（pom 文件）</b>
+    <ul>
+      <li>父 <span class="file">pom.xml</span>：保留 <code>springdoc.version=3.1.0</code> 的 <code>dependencyManagement</code> 声明；新增 Knife4j 版本属性，例如 <code>&lt;knife4j.version&gt;X.Y.Z&lt;/knife4j.version&gt;</code>。</li>
+      <li><span class="file">ruoyi-admin/pom.xml</span>：将
+        <pre><code>&lt;dependency&gt;
+  &lt;groupId&gt;org.springdoc&lt;/groupId&gt;
+  &lt;artifactId&gt;springdoc-openapi-starter-webmvc-ui&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+        替换为
+        <pre><code>&lt;dependency&gt;
+  &lt;groupId&gt;com.github.xiaoymin&lt;/groupId&gt;
+  &lt;artifactId&gt;knife4j-openapi3-jakarta-spring-boot-starter&lt;/artifactId&gt;
+  &lt;version&gt;${knife4j.version}&lt;/version&gt;
+&lt;/dependency&gt;</code></pre>
+      </li>
+      <li><b>关键</b>：在父 pom 的 <code>dependencyManagement</code> 中显式锁定 <code>springdoc-openapi-starter-webmvc-ui:3.1.0</code>，覆盖 Knife4j 自带的 springdoc，保证版本一致。</li>
+    </ul>
+  </div></div>
+
+  <div class="step"><div class="n">3</div><div class="b">
+    <b>调整 application.yml 配置</b>
+    <ul>
+      <li>保留 <code>springdoc.api-docs.path=/v3/api-docs</code>（Knife4j 依赖它读取接口数据）。</li>
+      <li>可选：将默认 swagger-ui 关闭，避免同时存在两套 UI：
+        <pre><code>springdoc:
+  swagger-ui:
+    enabled: false</code></pre>
+      </li>
+      <li>新增 Knife4j 配置，并<b>修正分组扫描范围</b>以覆盖全部业务模块：
+        <pre><code>knife4j:
+  enable: true
+  setting:
+    language: zh-CN
+  # 分组示例：按业务模块聚合
+  group-configs:
+    - group: system
+      display-name: 系统模块
+      packages-to-scan: com.ruoyi.web.controller.system
+    - group: monitor
+      display-name: 监控模块
+      packages-to-scan: com.ruoyi.web.controller.monitor
+    - group: tool
+      display-name: 工具模块
+      packages-to-scan: com.ruoyi.web.controller.tool
+    - group: default
+      display-name: 全部接口
+      packages-to-scan: com.ruoyi</code></pre>
+      </li>
+    </ul>
+  </div></div>
+
+  <div class="step"><div class="n">4</div><div class="b">
+    <b>Java 配置调整（SwaggerConfig）</b>
+    <ul>
+      <li><code>OpenAPI</code> Bean（标题、版本、安全方案 <code>apikey/Authorization</code>）保持不变，Knife4j 完全兼容 springdoc 的 OpenAPI 模型。</li>
+      <li>若使用 YAML 的 <code>group-configs</code> 即可满足分组，无需改 Java；若偏好代码方式，可在 <span class="file">SwaggerConfig.java</span> 增加 <code>GroupedOpenApi</code> Bean。</li>
+    </ul>
+  </div></div>
+
+  <div class="step"><div class="n">5</div><div class="b">
+    <b>静态资源与安全放行修正</b>
+    <ul>
+      <li><span class="file">ResourcesConfig.java</span>：删除指向 <code>springfox-swagger-ui</code> 的无效映射（L37-39），Knife4j 自带前端资源，无需手动映射 <code>/swagger-ui/**</code>。</li>
+      <li><span class="file">SecurityConfig.java</span>（L106）：在 permitAll 中补充 Knife4j 资源路径：
+        <pre><code>.requestMatchers("/doc.html", "/doc/**", "/webjars/**",
+                "/v3/api-docs/**", "/swagger-ui/**", "/druid/**").permitAll()</code></pre>
+        （<code>/v3/api-docs/**</code> 原已放行，保留即可）
+      </li>
+    </ul>
+  </div></div>
+
+  <div class="step"><div class="n">6</div><div class="b">
+    <b>编译与启动验证</b>
+    <ul>
+      <li><code>mvn -U clean package -DskipTests</code> 确认依赖解析与编译通过。</li>
+      <li>启动应用，访问新入口 <code>http://localhost:8080/doc.html</code>。</li>
+      <li>核对：接口列表完整、按分组展示、<code>Authorization</code> 全局参数可填、调试请求能携带 token、<code>/v3/api-docs</code> 仍可返回 JSON。</li>
+    </ul>
+  </div></div>
+
+  <div class="step"><div class="n">7</div><div class="b">
+    <b>回滚方案</b>
+    <ul>
+      <li>由于改动集中在 pom、yml、两个 Config 类，回滚只需 <code>git checkout</code> 这些文件或切回主分支。</li>
+      <li>若 Knife4j 版本与 springdoc 3.1.0 不兼容导致启动报错，优先在父 pom 强制指定 springdoc 版本；仍不行则暂缓迁移并保留 springdoc 现状。</li>
+    </ul>
+  </div></div>
+</section>
+
+<section>
+  <h2>四、影响范围与风险清单</h2>
+  <table>
+    <tr><th>改动项</th><th>文件</th><th>风险</th><th>可控性</th></tr>
+    <tr><td>依赖替换</td><td>pom.xml ×2</td><td>springdoc 版本漂移导致启动失败</td><td><span class="tag t-ok">低</span> 父 pom 锁定版本</td></tr>
+    <tr><td>关闭默认 UI</td><td>application.yml</td><td>旧入口 /swagger-ui.html 失效</td><td><span class="tag t-warn">中</span> 需通知前端/对接方改用 /doc.html</td></tr>
+    <tr><td>分组扫描范围</td><td>application.yml</td><td>路径写错导致某模块接口缺失</td><td><span class="tag t-ok">低</span> 启动后核对</td></tr>
+    <tr><td>安全放行</td><td>SecurityConfig.java</td><td>漏放行导致 401</td><td><span class="tag t-ok">低</span> 补 /doc.html、/doc/**、/webjars/**</td></tr>
+    <tr><td>清理无效映射</td><td>ResourcesConfig.java</td><td>几乎无风险</td><td><span class="tag t-ok">低</span></td></tr>
+  </table>
+  <div class="note ok">业务 Controller 使用的 <code>io.swagger.v3.oas.annotations</code> 注解（@Tag/@Operation/@Schema）与 Knife4j 完全兼容，<b>无需修改任何业务代码</b>。</div>
+</section>
+
+<footer>
+  本报告基于静态代码分析生成，未对项目做任何修改。执行前请先核实 Knife4j 与目标 springdoc 3.1.0 / Spring Boot 4.1.0 的精确兼容版本。
+</footer>
+
+</div>
+</body>
+</html>
